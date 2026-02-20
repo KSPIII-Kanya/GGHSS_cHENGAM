@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>முழுக்களின் கூட்டல் - செங்கம் அரசு மகளிர் மேல்நிலைப்பள்ளி</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        h2 { font-size: 1rem; font-weight: normal; color: #E0E7FF; }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #EEF2FF;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .equation-area {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .number-box {
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+        .number-box.positive { background-color: var(--secondary); }
+        .number-box.negative { background-color: var(--danger); }
+        .number-box.neutral { background-color: #6B7280; }
+        .number-box.active { transform: scale(1.1); box-shadow: 0 0 15px rgba(79, 70, 229, 0.4); border: 2px solid var(--primary); }
+
+        .number-line-container {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            margin-top: 30px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .number-line {
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 4px;
+            background-color: #9CA3AF;
+            margin: 0 auto;
+            min-width: 100%;
+        }
+
+        .tick {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background-color: #4B5563;
+            transform: translateX(-50%);
+        }
+
+        .tick-label {
+            position: absolute;
+            top: 25px;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .tick-label.pos { color: var(--secondary); }
+        .tick-label.neg { color: var(--danger); }
+        .tick-label.zero { color: #1F2937; font-size: 1.1rem; }
+
+        .frog {
+            position: absolute;
+            top: -55px;
+            font-size: 45px;
+            transform: translateX(-50%);
+            transition: left 0.8s cubic-bezier(0.4, 0, 0.2, 1), top 0.4s ease-in-out;
+            z-index: 10;
+            filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2));
+        }
+
+        .jump-arc {
+            position: absolute;
+            border: 3px dashed;
+            border-bottom: none;
+            border-radius: 50% 50% 0 0;
+            opacity: 0.4;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .instruction {
+            font-size: 1.1rem;
+            text-align: center;
+            color: var(--primary);
+            font-weight: bold;
+            min-height: 50px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        .btn:hover { background-color: #4338CA; transform: translateY(-2px); }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { background-color: #9CA3AF; cursor: not-allowed; transform: none; }
+        .btn-green { background-color: var(--secondary); }
+        .btn-red { background-color: var(--danger); }
+
+        .answer-pad {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .answer-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .answer-input {
+            font-size: 2rem;
+            padding: 10px;
+            width: 120px;
+            text-align: center;
+            border: 3px solid var(--primary);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--text-main);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: fall linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .equation-area { font-size: 1.2rem; gap: 8px; }
+            .number-box { padding: 8px 12px; min-width: 45px; }
+            .frog { font-size: 35px; top: -45px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>செங்கம் அரசு மகளிர் மேல்நிலைப்பள்ளி</h1>
+        <h2><b>முழுக்களின் கூட்டல் பயிற்சி | உருவாக்கியவர்: தே. சரோஜாகிருபா Msc Med MPhil</b></h2>
+    </header>
+
+    <div class="container">
+        <div class="info-bar">
+            <span id="questionCount">கேள்வி: 1 / 50</span>
+            <span id="scoreDisplay">மதிப்பெண்: 0</span>
+        </div>
+
+        <div class="equation-area" id="equationArea">
+            <div class="number-box" id="num1Box"></div>
+            <div>+</div>
+            <div class="number-box" id="num2Box"></div>
+            <div>=</div>
+            <div class="number-box neutral" id="ansBox">?</div>
+        </div>
+
+        <div class="number-line-container" id="nlContainer">
+            <div class="number-line" id="numberLine">
+                <div class="frog" id="frog">🐸</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="instruction" id="instructionText">பயிற்சியைத் தொடங்கத் தயாரா?</div>
+            
+            <div id="actionButtons">
+                <button class="btn" id="startBtn" onclick="startGame()">தொடங்கு</button>
+            </div>
+
+            <div class="answer-pad" id="answerPad">
+                <div class="answer-input-container">
+                    <button class="btn btn-red" onclick="setSign('-')">(-)</button>
+                    <input type="text" id="finalAnswer" class="answer-input" readonly placeholder="?">
+                    <button class="btn btn-green" onclick="setSign('+')">(+)</button>
+                </div>
+                <div class="numpad">
+                    <button class="btn" onclick="appendNumber(1)">1</button>
+                    <button class="btn" onclick="appendNumber(2)">2</button>
+                    <button class="btn" onclick="appendNumber(3)">3</button>
+                    <button class="btn" onclick="appendNumber(4)">4</button>
+                    <button class="btn" onclick="appendNumber(5)">5</button>
+                    <button class="btn" onclick="appendNumber(6)">6</button>
+                    <button class="btn" onclick="appendNumber(7)">7</button>
+                    <button class="btn" onclick="appendNumber(8)">8</button>
+                    <button class="btn" onclick="appendNumber(9)">9</button>
+                    <button class="btn btn-red" onclick="clearAnswer()">C</button>
+                    <button class="btn" onclick="appendNumber(0)">0</button>
+                    <button class="btn btn-green" onclick="checkAnswer()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="modal-overlay" id="feedbackModal">
+        <div class="modal">
+            <div style="font-size: 4rem; margin-bottom: 10px;" id="modalIcon">🌟</div>
+            <h2 id="modalTitle" style="margin-bottom: 10px;">மிக நன்று!</h2>
+            <p id="modalMsg" style="font-size: 1.1rem; margin-bottom: 20px;"></p>
+            <button class="btn" onclick="nextQuestion()">அடுத்த கேள்வி ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentQIndex = 0;
+        let score = 0;
+        let currentPos = 0;
+        let unitPx = 35;
+        let minVal = -10;
+        let maxVal = 10;
+
+        const num1Box = document.getElementById('num1Box');
+        const num2Box = document.getElementById('num2Box');
+        const ansBox = document.getElementById('ansBox');
+        const frog = document.getElementById('frog');
+        const numberLine = document.getElementById('numberLine');
+        const instructionText = document.getElementById('instructionText');
+        const actionButtons = document.getElementById('actionButtons');
+        const answerPad = document.getElementById('answerPad');
+        const finalAnswerInput = document.getElementById('finalAnswer');
+
+        function generateQuestions() {
+            const types = [
+                (a, b) => ({ n1: a, n2: b }),
+                (a, b) => ({ n1: -a, n2: -b }),
+                (a, b) => ({ n1: a, n2: -b }),
+                (a, b) => ({ n1: -a, n2: b })
+            ];
+            for (let i = 0; i < 50; i++) {
+                let max = i < 10 ? 5 : (i < 30 ? 10 : 15);
+                let a = Math.floor(Math.random() * max) + 1;
+                let b = Math.floor(Math.random() * max) + 1;
+                questions.push(types[i % 4](a, b));
+            }
+            questions.sort(() => Math.random() - 0.5);
+        }
+
+        function startGame() {
+            document.getElementById('startBtn').style.display = 'none';
+            generateQuestions();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQIndex >= questions.length) {
+                alert("பயிற்சி முடிந்தது! மதிப்பெண்: " + score);
+                location.reload();
+                return;
+            }
+
+            const q = questions[currentQIndex];
+            currentPos = 0;
+            finalAnswerInput.value = '';
+            
+            document.getElementById('questionCount').innerText = `கேள்வி: ${currentQIndex + 1} / 50`;
+            document.getElementById('scoreDisplay').innerText = `மதிப்பெண்: ${score}`;
+
+            setupNumberBox(num1Box, q.n1);
+            setupNumberBox(num2Box, q.n2);
+            ansBox.innerText = "?";
+            ansBox.className = "number-box neutral";
+            
+            calculateRange(q.n1, q.n2);
+            drawNumberLine();
+            moveFrog(0, false);
+            clearArcs();
+
+            instructionText.innerHTML = `தவளை <b>0</b> இல் உள்ளது. முதல் எண் <b>${q.n1}</b>.`;
+            
+            actionButtons.innerHTML = '';
+            const btn = document.createElement('button');
+            btn.className = `btn ${q.n1 >= 0 ? 'btn-green' : 'btn-red'}`;
+            btn.innerText = `தவளையை ${q.n1} இடத்திற்கு நகர்த்து`;
+            btn.onclick = () => step1(q.n1);
+            actionButtons.appendChild(btn);
+        }
+
+        function setupNumberBox(box, num) {
+            box.innerText = (num > 0 ? '+' : '') + num;
+            box.className = `number-box ${num >= 0 ? 'positive' : 'negative'}`;
+        }
+
+        function calculateRange(n1, n2) {
+            let sum = n1 + n2;
+            let vals = [0, n1, sum];
+            minVal = Math.min(...vals) - 2;
+            maxVal = Math.max(...vals) + 2;
+            let containerWidth = document.getElementById('nlContainer').clientWidth;
+            unitPx = Math.max(30, Math.min(50, (containerWidth - 80) / (maxVal - minVal)));
+        }
+
+        function drawNumberLine() {
+            numberLine.innerHTML = '';
+            numberLine.appendChild(frog);
+            numberLine.style.width = `${(maxVal - minVal) * unitPx}px`;
+
+            for (let i = minVal; i <= maxVal; i++) {
+                let x = (i - minVal) * unitPx;
+                const tick = document.createElement('div');
+                tick.className = 'tick';
+                tick.style.left = `${x}px`;
+                if (i === 0) { tick.style.height = '35px'; tick.style.top = '-17px'; tick.style.width = '3px'; tick.style.backgroundColor = 'var(--primary)'; }
+                numberLine.appendChild(tick);
+
+                const label = document.createElement('div');
+                label.className = `tick-label ${i > 0 ? 'pos' : (i < 0 ? 'neg' : 'zero')}`;
+                label.innerText = i;
+                label.style.left = `${x}px`;
+                numberLine.appendChild(label);
+            }
+        }
+
+        function moveFrog(val, anim = true) {
+            let x = (val - minVal) * unitPx;
+            if (anim) {
+                frog.style.top = '-100px';
+                setTimeout(() => frog.style.top = '-55px', 400);
+            }
+            frog.style.left = `${x}px`;
+            currentPos = val;
+        }
+
+        function drawArc(from, to, color) {
+            let x1 = (from - minVal) * unitPx;
+            let x2 = (to - minVal) * unitPx;
+            const arc = document.createElement('div');
+            arc.className = 'jump-arc';
+            arc.style.left = `${Math.min(x1, x2)}px`;
+            arc.style.width = `${Math.abs(x1 - x2)}px`;
+            arc.style.height = `${Math.min(80, Math.abs(x1 - x2) / 2)}px`;
+            arc.style.bottom = '15px';
+            arc.style.borderColor = color;
+            numberLine.appendChild(arc);
+        }
+
+        function clearArcs() { document.querySelectorAll('.jump-arc').forEach(a => a.remove()); }
+
+        function step1(n1) {
+            actionButtons.innerHTML = '';
+            drawArc(0, n1, n1 >= 0 ? 'var(--secondary)' : 'var(--danger)');
+            moveFrog(n1);
+            num1Box.classList.add('active');
+
+            setTimeout(() => {
+                const q = questions[currentQIndex];
+                instructionText.innerHTML = `தவளை <b>${n1}</b> இல் உள்ளது. அடுத்து <b>${q.n2}</b> கூட்ட வேண்டும்.`;
+                const btn = document.createElement('button');
+                btn.className = `btn ${q.n2 >= 0 ? 'btn-green' : 'btn-red'}`;
+                btn.innerText = `${Math.abs(q.n2)} படிகள் ${q.n2 > 0 ? 'வலதுபுறம்' : 'இடதுபுறம்'} நகர்த்து`;
+                btn.onclick = () => step2(q.n2);
+                actionButtons.appendChild(btn);
+            }, 1000);
+        }
+
+        function step2(n2) {
+            actionButtons.innerHTML = '';
+            let start = currentPos;
+            let end = currentPos + n2;
+            drawArc(start, end, n2 >= 0 ? 'var(--secondary)' : 'var(--danger)');
+            moveFrog(end);
+            num1Box.classList.remove('active');
+            num2Box.classList.add('active');
+
+            setTimeout(() => {
+                instructionText.innerHTML = "தவளை இறுதியாக நின்ற எண் எது? விடையைக் கூறுக.";
+                answerPad.style.display = 'flex';
+            }, 1000);
+        }
+
+        function appendNumber(n) { finalAnswerInput.value += n; }
+        function setSign(s) { 
+            let val = finalAnswerInput.value.replace(/[+-]/, '');
+            finalAnswerInput.value = s + val;
+        }
+        function clearAnswer() { finalAnswerInput.value = ''; }
+
+        function checkAnswer() {
+            let input = finalAnswerInput.value;
+            if (!input || input === '+' || input === '-') return;
+            
+            let userVal = parseInt(input);
+            const q = questions[currentQIndex];
+            let correct = q.n1 + q.n2;
+
+            const modal = document.getElementById('feedbackModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const msg = document.getElementById('modalMsg');
+
+            if (userVal === correct) {
+                score += 10;
+                icon.innerText = '🎉';
+                title.innerText = "மிக நன்று!";
+                msg.innerHTML = `சரியான விடை: <b>${correct}</b>. தவளை அந்த இடத்தில் தான் உள்ளது!`;
+                createConfetti();
+            } else {
+                icon.innerText = '❌';
+                title.innerText = "தவறு!";
+                msg.innerHTML = `தவறான விடை. தவளை நின்ற இடம் <b>${correct}</b>. அடுத்த முறை கவனமாகப் பார்க்கவும்.`;
+            }
+            modal.style.display = 'flex';
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedbackModal').style.display = 'none';
+            answerPad.style.display = 'none';
+            num2Box.classList.remove('active');
+            currentQIndex++;
+            loadQuestion();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 40; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 50%)`;
+                c.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 3000);
+            }
+        }
+    </script>
+</body>
+</html>
